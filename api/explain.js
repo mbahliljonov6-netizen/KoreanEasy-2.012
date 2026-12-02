@@ -34,8 +34,8 @@ Korean message:
   const models = [...new Set([
     process.env.GEMINI_MODEL,
     process.env.GEMINI_FALLBACK_MODEL,
-    "gemini-2.5-flash",
-    "gemini-2.0-flash"
+    "gemini-3.8-flash"
+   
   ].map(s => (s || "").trim()).filter(Boolean))];
 
   const tried = [];
