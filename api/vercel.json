@@ -1,5 +1,0 @@
-{
-  "functions": {
-    "api/explain.js": { "maxDuration": 40 }
-  }
-}
