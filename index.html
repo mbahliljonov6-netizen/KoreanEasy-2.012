@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10172b">
+<title>KoreanEasy — AI Korean Companion</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@700;800&display=swap');
+:root{color-scheme:dark;--bg:#080d1b;--surface:rgba(18,27,49,.78);--surface2:#151f38;--text:#f3f6ff;--muted:#a4b1ce;--line:rgba(174,194,255,.16);--primary:#8b7cff;--cyan:#55d9e8;--good:#67e5b1;--danger:#ff8195;--shadow:0 24px 80px rgba(0,0,0,.35)}
+:root[data-theme="light"]{color-scheme:light;--bg:#eef3ff;--surface:rgba(255,255,255,.82);--surface2:#f7f9ff;--text:#17213b;--muted:#65718d;--line:rgba(59,78,130,.15);--primary:#6958e8;--cyan:#079eb4;--good:#078c68;--danger:#d63f5c;--shadow:0 24px 70px rgba(52,67,112,.13)}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(80px);opacity:.33;pointer-events:none}
+body:before{width:480px;height:480px;top:-160px;left:-140px;background:#624be8}
+body:after{width:520px;height:520px;right:-180px;top:32%;background:#087f9e}
+.shell{width:min(1120px,calc(100% - 36px));margin:auto;padding:24px 0 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#42d5df);box-shadow:0 8px 30px #7564ef55}
+.logo svg{width:27px;height:27px}
+.brand-name{font:800 20px Manrope,sans-serif;letter-spacing:-.7px}.brand-tag{display:block;font-size:11px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.pill,.icon-btn,.select,.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:13px}
+.pill{padding:9px 13px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.clock{font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good)}
+.icon-btn{width:42px;height:42px;font-size:18px;cursor:pointer;transition:.25s}
+.icon-btn:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 0 22px #8678ff44}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;margin-bottom:28px}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--cyan);font-size:12px;font-weight:700}
+h1{font:800 clamp(38px,6vw,64px)/1.05 Manrope,sans-serif;letter-spacing:-2.5px;margin:14px 0 16px}
+.gt{background:linear-gradient(100deg,var(--text) 10%,#a99aff 48%,#5be0e3 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy{font-size:16px;line-height:1.75;color:var(--muted);max-width:590px;margin:0}
+.hero-art{min-height:200px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#7e6aff24,#41d8e022),var(--surface);box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.orbit{width:150px;height:150px;border:1px solid #a99aff66;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 60px #7968ff33;animation:float 6s ease-in-out infinite;position:relative}
+.orbit:before{content:"";position:absolute;width:200px;height:200px;border:1px dashed #74dfe355;border-radius:50%;animation:spin 24s linear infinite}
+.core{width:90px;height:90px;border-radius:28px;background:linear-gradient(135deg,#8979ff,#45d6df);display:grid;place-items:center;font-size:38px;box-shadow:0 12px 45px #7162ed77}
+.chip{position:absolute;padding:9px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700}
+.ca{top:22px;left:20px}.cb{right:18px;bottom:24px}
+@keyframes float{50%{transform:translateY(-9px)}}@keyframes spin{to{transform:rotate(360deg)}}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.title{font:800 18px Manrope,sans-serif;margin:0}.sub{font-size:12px;color:var(--muted);margin:4px 0 16px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 9px}
+textarea,.select{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;outline:none;transition:.2s}
+textarea{min-height:170px;resize:vertical;line-height:1.65}
+textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px #8b7cff25}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.select{cursor:pointer;padding:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{padding:12px 17px;font:700 13px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.btn:before{content:"";position:absolute;inset:-60% -20%;background:linear-gradient(110deg,transparent 35%,#ffffff30 50%,transparent 65%);transform:translateX(-100%);transition:transform .65s}
+.btn:hover:before{transform:translateX(100%)}.btn:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 8px 28px #7868ee33}
+.primary{background:linear-gradient(105deg,#7564ef,#438fdb 58%,#24b8bd);border:0;color:#fff;box-shadow:0 8px 25px #6559dc55}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.status{min-height:22px;margin:13px 0 0;font-size:13px;color:var(--muted)}.status.error{color:var(--danger)}.status.ok{color:var(--good)}
+.result{margin-top:18px;display:grid;gap:13px}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:17px;animation:appear .45s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card h3{font:800 14px Manrope;margin:0 0 10px}
+.card p{margin:0;line-height:1.7;color:var(--muted);font-size:14px;white-space:pre-wrap}
+.word,.qi{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
+.word:first-child,.qi:first-child{border:0;padding-top:0}.word strong{color:var(--cyan)}
+.ans{display:none;color:var(--good);padding:8px 10px;background:#36c99a14;border-radius:9px;margin-top:8px}.ans.show{display:block}
+.sb{border:0;background:#8b7cff22;color:var(--primary);padding:6px 10px;border-radius:8px;font-weight:700;margin-top:8px;cursor:pointer}
+.side{display:grid;gap:16px}
+.time-big{font:800 34px Manrope;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;margin:9px 0 2px}
+.small{font-size:12px;line-height:1.65;color:var(--muted)}
+.hl{display:grid;gap:9px;max-height:330px;overflow:auto}
+.hi{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer;text-align:left;color:var(--text);transition:.2s;font:inherit}
+.hi:hover{border-color:var(--primary);transform:translateX(3px)}
+.hi strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hi span{font-size:10px;color:var(--muted)}
+.hh{display:flex;justify-content:space-between;align-items:flex-start}
+.tb{border:0;background:none;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer}
+.footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:26px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--surface2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:13px;transition:.25s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.hero,.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.shell{width:calc(100% - 22px)}.row{grid-template-columns:1fr}.brand-tag{display:none}.panel{padding:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <a class="brand" href="#"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 5.5h11v11H4z" fill="#fff" fill-opacity=".2"/><path d="M8 2.5h12v12H8z" fill="#fff" fill-opacity=".3"/><path d="M9 12h6M9 15h6"/></svg></span>
+  <span><span class="brand-name">KoreanEasy</span><span class="brand-tag">AI Korean companion</span></span></a>
+  <div class="top-actions">
+    <div class="pill"><span class="dot"></span>Seoul <strong class="clock" id="topClock">--:--:--</strong></div>
+    <button class="icon-btn" id="themeBtn" aria-label="Change theme">◐</button>
+    <button class="icon-btn" id="historyJump" aria-label="Notification history">🔔</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="dot"></span>Your smart campus sidekick</div>
+    <h1>Understand Korea.<br><span class="gt">Feel at home.</span></h1>
+    <p class="hero-copy">Turn Korean university notices and SMS messages into clear next steps. Learn key words, check deadlines and practise with AI.</p>
+  </div>
+  <div class="hero-art" aria-hidden="true"><span class="chip ca">✦ AI-powered</span><div class="orbit"><div class="core">📚</div></div><span class="chip cb">안녕 · Hello · Salom</span></div>
+</section>
+
+<div class="grid">
+  <main class="panel">
+    <h2 class="title">Your Korean assistant</h2><div class="sub">Paste a notice or SMS to understand it instantly.</div>
+    <label for="inp">Korean message or announcement</label>
+    <textarea id="inp" maxlength="3000" placeholder="예: 장학금 신청 기간은 12월 10일까지입니다. 신청서를 제출해 주세요."></textarea>
+    <div class="row">
+      <div><label for="lang">Explain in</label><select class="select" id="lang">
+        <option value="Uzbek">🇺🇿 O‘zbekcha</option><option value="English">🇬🇧 English</option><option value="Russian">🇷🇺 Русский</option>
+        <option value="Chinese (Simplified)">🇨🇳 简体中文</option><option value="Vietnamese">🇻🇳 Tiếng Việt</option><option value="Mongolian">🇲🇳 Монгол</option>
+        <option value="Nepali">🇳🇵 नेपाली</option><option value="Indonesian">🇮🇩 Bahasa Indonesia</option><option value="Japanese">🇯🇵 日本語</option>
+        <option value="Thai">🇹🇭 ไทย</option><option value="Khmer">🇰🇭 ភាសាខ្មែរ</option><option value="Filipino">🇵🇭 Filipino</option>
+        <option value="Bengali">🇧🇩 বাংলা</option><option value="Urdu">🇵🇰 اردو</option></select></div>
+      <div><label for="mode">What do you need?</label><select class="select" id="mode">
+        <option value="full">Full explanation + words + quiz</option><option value="sms">SMS safety check</option><option value="deadline">Deadlines & actions</option></select></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="go">✦ Explain with AI</button>
+      <button class="btn" id="ex">Try an example</button>
+      <button class="btn" id="clear">Clear</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite">Your text stays in this browser until you analyze it.</p>
+    <section class="result" id="out" hidden>
+      <div class="card"><h3>✧ Simple explanation</h3><p id="sum"></p></div>
+      <div class="card"><h3>⌁ Important dates & actions</h3><p id="act"></p></div>
+      <div class="card"><h3>✦ 5 key Korean words</h3><div id="words"></div></div>
+      <div class="card"><h3>◈ Quick quiz</h3><div id="quiz"></div></div>
+      <div class="actions"><button class="btn" id="copy">Copy result</button></div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <section class="panel">
+      <div class="small" style="color:var(--cyan);font-weight:700">● Korea Standard Time</div>
+      <div class="time-big" id="sideClock">--:--:--</div><div class="small" id="sideDate"></div>
+    </section>
+    <section class="panel">
+      <h2 class="title">🎓 Joongbu University</h2>
+      <p class="small">Got a university SMS? Open the official Joongbu login yourself to check your account and notices.</p>
+      <a class="btn primary" style="text-decoration:none;width:100%" href="https://sso.joongbu.ac.kr/authentication/idpw/idPwLogin.html" target="_blank" rel="noopener noreferrer">Open official university login ↗</a>
+      <p class="small" style="margin-bottom:0">KoreanEasy cannot verify who sent an SMS. Never enter your password or OTP here, and don’t open the site from an SMS link.</p>
+    </section>
+    <section class="panel" id="historyPanel">
+      <div class="hh"><div><h2 class="title">Notification history</h2><div class="sub" style="margin-bottom:10px">Saved on this device only</div></div><button class="tb" id="clearHistory">Clear all</button></div>
+      <div class="hl" id="hl"></div>
+    </section>
+  </aside>
+</div>
+<footer class="footer"><span>© Team Oreo · KoreanEasy</span><span>Learn clearly. Act confidently. Stay safe.</span></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const EXAMPLE="2026학년도 2학기 기말 과제는 11월 30일 오후 11시 59분까지 학습관리시스템(LMS)에 제출해야 합니다. 마감 이후 제출은 감점되며, 파일 형식은 docx 또는 pdf만 가능합니다.";
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let last=null,mode=store.get("ke-theme-mode","auto");
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
+function tick(){const n=new Date(),o={timeZone:"Asia/Seoul"};
+ const t=new Intl.DateTimeFormat("en-GB",{...o,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(n);
+ $("topClock").textContent=t;$("sideClock").textContent=t;
+ $("sideDate").textContent=new Intl.DateTimeFormat("en-US",{...o,weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(n)}
+setInterval(tick,1000);tick();
+function theme(){let t=mode;if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+ document.documentElement.dataset.theme=t;$("themeBtn").textContent=mode==="auto"?"◐":mode==="light"?"☀":"☾";$("themeBtn").title="Theme: "+mode}
+$("themeBtn").onclick=()=>{mode=mode==="auto"?"light":mode==="light"?"dark":"auto";store.set("ke-theme-mode",mode);theme()};theme();
+$("ex").onclick=()=>{$("inp").value=EXAMPLE;$("inp").focus()};
+$("clear").onclick=()=>{$("inp").value="";$("out").hidden=true;$("status").textContent="Text cleared.";$("status").className="status"};
+$("historyJump").onclick=()=>$("historyPanel").scrollIntoView({behavior:"smooth",block:"center"});
+const hist=()=>{try{return JSON.parse(store.get("ke-history","[]"))}catch{return[]}};
+function saveH(text){const a=hist();a.unshift({text:text.slice(0,180),time:new Date().toISOString(),lang:$("lang").value});store.set("ke-history",JSON.stringify(a.slice(0,20)));showH()}
+function showH(){const l=$("hl"),a=hist();l.textContent="";
+ if(!a.length){const e=document.createElement("div");e.className="small";e.textContent="No analyzed messages yet. Your recent checks will appear here.";l.append(e);return}
+ a.forEach(i=>{const b=document.createElement("button");b.className="hi";const s=document.createElement("strong");s.textContent=i.text;const p=document.createElement("span");p.textContent=new Date(i.time).toLocaleString()+" · "+i.lang;b.append(s,p);b.onclick=()=>{$("inp").value=i.text;$("inp").focus();toast("Message restored. Analyze it again.")};l.append(b)})}
+$("clearHistory").onclick=()=>{if(confirm("Clear all saved history?")){store.del("ke-history");showH();toast("History cleared.")}};showH();
+function render(r){
+ $("sum").textContent=r.summary||"";const i=r.important||{},L=[];
+ if(i.deadline)L.push("Deadline: "+i.deadline);if(i.date_time)L.push("Date / time: "+i.date_time);if(i.place)L.push("Place: "+i.place);
+ (Array.isArray(i.actions)?i.actions:[]).forEach((x,n)=>L.push((n+1)+". "+x));
+ $("act").textContent=L.length?L.join("\n"):"No specific deadline or action found. Read the original message carefully.";
+ const w=$("words");w.textContent="";
+ (r.words||[]).forEach(x=>{const d=document.createElement("div");d.className="word";const s=document.createElement("strong");s.textContent=x.ko+" · ";d.append(s,document.createTextNode((x.meaning||"")+(x.note?" — "+x.note:"")));w.append(d)});
+ const q=$("quiz");q.textContent="";
+ (r.quiz||[]).forEach((x,n)=>{const d=document.createElement("div");d.className="qi";const p=document.createElement("div");p.textContent=(n+1)+". "+x.question;
+  const a=document.createElement("div");a.className="ans";a.textContent="Answer: "+x.answer;
+  const b=document.createElement("button");b.className="sb";b.textContent="Show answer";
+  b.onclick=()=>{a.classList.toggle("show");b.textContent=a.classList.contains("show")?"Hide answer":"Show answer"};d.append(p,b,a);q.append(d)});
+ $("out").hidden=false}
+$("go").onclick=async()=>{
+ const text=$("inp").value.trim(),st=$("status"),btn=$("go");st.className="status";
+ if(!text){st.textContent="Please paste a Korean message first.";st.classList.add("error");return}
+ btn.disabled=true;st.textContent="AI is reading your message… this can take up to 30 seconds.";$("out").hidden=true;
+ try{
+  const resp=await fetch("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,lang:$("lang").value,mode:$("mode").value})});
+  const data=await resp.json().catch(()=>({error:"Server returned an unreadable response (HTTP "+resp.status+")."}));
+  if(!resp.ok||data.error)throw new Error(data.error||("Server error "+resp.status));
+  last=data;render(data);saveH(text);st.textContent="Done. Check the important actions below.";st.classList.add("ok");
+ }catch(e){st.textContent=e.message||"Something went wrong. Please try again.";st.classList.add("error")}
+ finally{btn.disabled=false}};
+$("copy").onclick=async()=>{if(!last)return;
+ const t="Summary:\n"+last.summary+"\n\nImportant:\n"+$("act").textContent+"\n\nWords:\n"+last.words.map(w=>w.ko+" — "+w.meaning).join("\n")+"\n\nQuiz:\n"+last.quiz.map((q,i)=>(i+1)+". "+q.question+" → "+q.answer).join("\n");
+ try{await navigator.clipboard.writeText(t);toast("Result copied")}catch{toast("Copy failed — select and copy manually")}};
+</script>
+</body>
+</html>
